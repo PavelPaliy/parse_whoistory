@@ -15,8 +15,8 @@ $pdo = new PDO(
 );
 
 $insert = $pdo->prepare("
-    INSERT IGNORE INTO domains (domain)
-    VALUES (?)
+    INSERT IGNORE INTO domains (domain, date)
+    VALUES (?, ?)
 ");
 
 $start = new DateTime('2006-02-01');
@@ -51,7 +51,7 @@ while ($start <= $end) {
 
     foreach ($domains as $domain) {
         $insert->execute([
-            strtolower($domain)
+            strtolower($domain),$start->format("Y-m-d")
         ]);
     }
 
