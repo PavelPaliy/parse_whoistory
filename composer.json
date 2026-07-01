@@ -1,0 +1,13 @@
+{
+    "name": "palii/parse_domains",
+    "authors": [
+        {
+            "name": "palii",
+            "email": "paliipavel@gmail.com"
+        }
+    ],
+    "require": {
+        "symfony/dom-crawler": "^5.4",
+        "symfony/css-selector": "^6.0"
+    }
+}
