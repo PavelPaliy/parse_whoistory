@@ -46,7 +46,7 @@ try{
         });
 
 
-        $chunks = array_chunk($domains, 500);
+        $chunks = array_chunk($domains, 100);
 
         $totalInserted = 0;
 
