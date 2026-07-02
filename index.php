@@ -78,11 +78,12 @@ try{
     echo "Done\n";
 }catch (\Throwable $e){
     $message = sprintf(
-        "[%s] %s, line: %s, file: %s%s",
+        "[%s] %s, line: %s, file: %s, code:%s%s",
         date('Y-m-d H:i:s'),
         $e->getMessage(),
         $e->getLine(),
         $e->getFile(),
+        $e->getCode(),
         PHP_EOL
     );
 
