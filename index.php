@@ -5,8 +5,8 @@ use Symfony\Component\DomCrawler\Crawler;
 require __DIR__ . '/vendor/autoload.php';
 
 $pdo = new PDO(
-    'mysql:host=localhost;dbname=pentest;charset=utf8mb4',
-    'root',
+    'pgsql:host=localhost;dbname=pentest',
+    'postgres',
     '',
     [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -46,7 +46,7 @@ try{
         });
 
 
-        $chunks = array_chunk($domains, 100);
+        $chunks = array_chunk($domains, 500);
 
         $totalInserted = 0;
 
@@ -61,7 +61,8 @@ try{
                 $values[] = $start->format('Y-m-d');
             }
 
-            $sql = "INSERT IGNORE INTO domains (domain, date) VALUES " . implode(',', $placeholders);
+            $sql = "INSERT INTO domains (domain, date) VALUES " . implode(',', $placeholders)
+                ." ON CONFLICT (domain) DO NOTHING;";
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute($values);
