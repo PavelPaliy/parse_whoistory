@@ -65,16 +65,12 @@ try{
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute($values);
-
+            sleep(5);
             $totalInserted += count($chunk);
         }
 
         echo "Inserted: {$totalInserted}" . PHP_EOL;
 
-
-
-
-        sleep(rand(2,5));
 
         $start->modify('+1 day');
     }
