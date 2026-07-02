@@ -14,52 +14,88 @@ $pdo = new PDO(
     ]
 );
 
-$insert = $pdo->prepare("
-    INSERT IGNORE INTO domains (domain, date)
-    VALUES (?, ?)
-");
+try{
+    $start = new DateTime('2006-02-01');
+    $end = new DateTime('yesterday');
 
-$start = new DateTime('2006-02-01');
-$end = new DateTime('yesterday');
+    while ($start <= $end) {
 
-while ($start <= $end) {
+        $url = sprintf(
+            'https://whoistory.com/%s/',
+            $start->format('Y/m/d')
+        );
 
-    $url = sprintf(
-        'https://whoistory.com/%s/',
-        $start->format('Y/m/d')
-    );
+        echo "Parsing {$url}\n";
 
-    echo "Parsing {$url}\n";
+        $html = @file_get_contents($url);
 
-    $html = @file_get_contents($url);
+        if ($html === false) {
+            echo "Failed\n";
 
-    if ($html === false) {
-        echo "Failed\n";
-
-        $start->modify('+1 day');
-        continue;
-    }
-
-    $crawler = new Crawler($html);
-    $domains = [];
-    $crawler->filter('.left a')->each(function (Crawler $node, $i) use (&$domains) {
-        if('backlink'!==$node->attr('class')){
-            $domains[]= $node->text();
+            $start->modify('+1 day');
+            continue;
         }
 
-    });
+        $crawler = new Crawler($html);
+        $domains = [];
+        $crawler->filter('.left a')->each(function (Crawler $node, $i) use (&$domains) {
+            if('backlink'!==$node->attr('class')){
+                $domains[]= $node->text();
+            }
 
-    foreach ($domains as $domain) {
-        $insert->execute([
-            strtolower($domain),$start->format("Y-m-d")
-        ]);
+        });
+
+
+        $chunks = array_chunk($domains, 500);
+
+        $totalInserted = 0;
+
+        foreach ($chunks as $chunk) {
+
+            $placeholders = [];
+            $values = [];
+
+            foreach ($chunk as $domain) {
+                $placeholders[] = '(?, ?)';
+                $values[] = $domain;
+                $values[] = $start->format('Y-m-d');
+            }
+
+            $sql = "INSERT IGNORE INTO domains (domain, date) VALUES " . implode(',', $placeholders);
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($values);
+
+            $totalInserted += count($chunk);
+        }
+
+        echo "Inserted: {$totalInserted}" . PHP_EOL;
+
+
+
+
+        sleep(rand(2,5));
+
+        $start->modify('+1 day');
     }
 
-    echo "Inserted: " . count($domains) . PHP_EOL;
+    echo "Done\n";
+}catch (\Throwable $e){
+    $message = sprintf(
+        "[%s] %s, line: %s, file: %s%s",
+        date('Y-m-d H:i:s'),
+        $e->getMessage(),
+        $e->getLine(),
+        $e->getFile(),
+        PHP_EOL
+    );
 
-    sleep(rand(2,5));
+    file_put_contents(
+        __DIR__ . '/errors.log',
+        $message,
+        FILE_APPEND
+    );
 
-    $start->modify('+1 day');
+    echo "ERROR: {$message}";
 }
 
-echo "Done\n";
