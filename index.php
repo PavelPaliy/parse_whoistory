@@ -66,7 +66,7 @@ try{
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute($values);
-            sleep(5);
+            sleep(1);
             $totalInserted += count($chunk);
         }
 
